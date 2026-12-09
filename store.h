@@ -1,12 +1,12 @@
 #ifndef STORE_H
 #define STORE_H
 
-#define ID_LEN 16      /* 15 個字元 + '\0' */
-#define NAME_LEN 32    /* 31 個字元 + '\0' */
-#define LINE_LEN 256   /* 一行最多 128 字元，開大一點比較安全 */
-#define NO_PRICE (-1)  /* 還沒定價 */
+#define ID_LEN 16     
+#define NAME_LEN 32    
+#define LINE_LEN 256  
+#define NO_PRICE (-1) 
 
-/* 一個進貨批次 */
+
 typedef struct Batch {
     int id;
     int qty;
@@ -14,7 +14,7 @@ typedef struct Batch {
     struct Batch *next;
 } Batch;
 
-/* 一個商品，批次串列的第一個 (head) 是最舊的 */
+/* 商品*/
 typedef struct Product {
     char id[ID_LEN];
     char name[NAME_LEN];
@@ -23,7 +23,7 @@ typedef struct Product {
     struct Product *next;
 } Product;
 
-/* 購物車裡的一項 */
+/* 購物車裡面的東西 */
 typedef struct CartItem {
     char pid[ID_LEN];
     int qty;
@@ -36,7 +36,7 @@ typedef struct Cart {
     struct Cart *next;
 } Cart;
 
-/* 全域變數 (定義在 store.c) */
+/* 在store.c */
 extern Product *products;
 extern Cart *carts;
 extern int promo_on;
@@ -47,11 +47,11 @@ extern int promo_p;
 extern int next_batch_id;
 extern int revenue, cogs, gift_cost;
 
-/* 初始化與釋放 */
+/* init */
 void init_store(void);
 void clear_store(void);
 
-/* 商品與批次 */
+
 Product *find_product(const char *pid);
 Product *get_or_create_product(const char *pid, const char *name);
 void add_batch(Product *p, int id, int qty, int unit_cost);
