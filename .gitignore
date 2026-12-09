@@ -1,0 +1,12 @@
+# 不需要上傳的檔案
+checker
+checker.c
+checker.exe
+inventory
+inventory.exe
+tests/
+runs/
+*.dSYM/
+assignment.pdf
+README.md
+report.md
