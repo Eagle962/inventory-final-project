@@ -1,10 +1,10 @@
-/* store.c：商品、批次、購物車、結帳、QUERY、REPORT */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "store.h"
 
-/* 全域變數：整個系統的資料 */
+/* 整個系統的資料 */
 Product *products = NULL;
 Cart *carts = NULL;
 int promo_on = 0;
@@ -15,7 +15,7 @@ int promo_p = 0;
 int next_batch_id = 1;
 int revenue = 0, cogs = 0, gift_cost = 0;
 
-/* ---------- 初始化與釋放 ---------- */
+/* inittt */
 
 void init_store(void)
 {
@@ -28,7 +28,7 @@ void init_store(void)
     gift_cost = 0;
 }
 
-/* 釋放所有記憶體，再回到空系統 */
+/* 釋放所有記憶體 */
 void clear_store(void)
 {
     while (products != NULL) {
@@ -54,7 +54,7 @@ void clear_store(void)
     init_store();
 }
 
-/* ---------- 商品與批次 ---------- */
+/* 商品與批次*/
 
 Product *find_product(const char *pid)
 {
@@ -67,7 +67,7 @@ Product *find_product(const char *pid)
     return NULL;
 }
 
-/* 找商品，沒有就照 pid 的順序插入一個新的 */
+/* 找商品 */
 Product *get_or_create_product(const char *pid, const char *name)
 {
     Product *p = find_product(pid);
@@ -168,7 +168,7 @@ void cmd_promo(const char *a, int n, const char *b, int p)
     printf("OK PROMO\n");
 }
 
-/* ---------- 購物車 ---------- */
+/* 就cart */
 
 static Cart *find_cart(const char *cid)
 {
@@ -188,7 +188,7 @@ void cmd_cart(const char *cid)
         exit(1);
     strcpy(c->id, cid);
     c->items = NULL;
-    c->next = carts;        /* 插在最前面就好，順序不重要 */
+    c->next = carts;        
     carts = c;
     printf("OK CART %s\n", cid);
 }
@@ -216,7 +216,7 @@ void cmd_add(const char *cid, const char *pid, int qty)
         }
     }
 
-    /* 沒有的話，照 pid 順序插入新項目 */
+    /* 照 pid 順序插入新項目 */
     ni = malloc(sizeof(CartItem));
     if (ni == NULL)
         exit(1);
@@ -235,7 +235,7 @@ void cmd_add(const char *cid, const char *pid, int qty)
     printf("OK ADD %s %s %d\n", cid, pid, qty);
 }
 
-/* 從串列移除一台購物車並 free (包含裡面的項目) */
+/* 從串列移除一台購物車並 free */
 static void close_cart(Cart *c)
 {
     if (carts == c) {
@@ -254,7 +254,7 @@ static void close_cart(Cart *c)
     free(c);
 }
 
-/* ---------- 結帳 ---------- */
+/* 結帳~~~*/
 
 /* 車子裡某個商品的數量，沒有就是 0 */
 static int cart_qty(const Cart *c, const char *pid)
@@ -299,7 +299,7 @@ void cmd_checkout(const char *cid)
         return;
     }
 
-    /* 步驟 1：檢查，第一個錯誤就停 (購物車還是要關掉) */
+    /* 檢查，第一個錯誤就停 購物車要關*/
     for (it = c->items; it != NULL; it = it->next) {
         p = find_product(it->pid);
         if (p->price == NO_PRICE) {
@@ -314,7 +314,7 @@ void cmd_checkout(const char *cid)
         }
     }
 
-    /* 步驟 2：算價錢並印出每一行 */
+    /* 算價錢印出每一行 */
     printf("RECEIPT %s\n", cid);
     for (it = c->items; it != NULL; it = it->next) {
         int percent = 100;
@@ -330,13 +330,13 @@ void cmd_checkout(const char *cid)
         total += subtotal;
     }
 
-    /* 步驟 3：FIFO 取貨 */
+    /* FIFO 取貨 */
     for (it = c->items; it != NULL; it = it->next)
         cost += take_fifo(find_product(it->pid), it->qty);
     printf("TOTAL %d\n", total);
     printf("COST %d\n", cost);
 
-    /* 步驟 4：贈品，每滿 1000 一個 */
+    /* 贈品，每滿 1000 一個 */
     gifts_wanted = total / 1000;
     while (gifts_given < gifts_wanted) {
         Product *g = pick_gift();
@@ -354,7 +354,7 @@ void cmd_checkout(const char *cid)
     if (gifts_given < gifts_wanted)
         printf("GIFT_SHORT %d\n", gifts_wanted - gifts_given);
 
-    /* 步驟 5：累計 */
+    /* 累計 */
     printf("PROFIT %d\n", total - cost - gift_total);
     revenue += total;
     cogs += cost;
@@ -363,7 +363,7 @@ void cmd_checkout(const char *cid)
     close_cart(c);
 }
 
-/* ---------- QUERY 與 REPORT ---------- */
+/* QUERY  REPORT */
 
 void cmd_query(const char *pid)
 {
